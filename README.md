@@ -126,7 +126,7 @@ res.status(200).send(csvData);
 ### 3️⃣ Docker 환경에서 컨테이너 접속 실패 및 포트 점유 문제  
 
 **문제점**  
-- `localhost:8080` 접속 불가 또는 컨테이너 비정상 상태 발생  
+- `localhost:8080` 접속 불가, 컨테이너 비정상 상태 발생  
 - 로컬 PostgreSQL 서비스가 도커의 `5432` 포트를 점유하는 경우 존재  
 
 **원인 분석**  
@@ -155,23 +155,22 @@ docker compose up -d # 백그라운드 재실행
   
 ### 4️⃣ 팀원이 구현한 공지사항 문제 해결
 
-* 문제점:
-  
-기존 코드에서 공지사항 생성 시 boardId를 프론트에서 직접 전달받음
-boardId 누락 시 서버에서 오류 발생
+**문제점**:
+- 기존 코드에서 공지사항 생성 시 boardId를 프론트에서 직접 전달받아 프론트엔드 연동 시 공지사항 목록조회, 생성이 어려움.
+- boardId 누락 시 서버에서 오류 발생
 
-* 해결 방법 :
+**해결 방법** :
   
-게시판 ID 자동 설정 로직 추가
-사용자 조회 → 아파트 ID 확인 → 해당 아파트의 게시판 ID 자동 조회 후 설정
-DTO 수정
-boardId를 optional/nullable로 변경
-프론트에서 전달하지 않아도 오류 발생하지 않도록 개선
+- 게시판 ID 자동 설정 로직 추가
+- 사용자 조회 → 아파트 ID 확인 → 해당 아파트의 게시판 ID 자동 조회 후 설정
+- DTO 수정
+- boardId를 optional/nullable로 변경
+- 프론트에서 전달하지 않아도 오류 발생하지 않도록 개선
 
-* 적용 후 효과 :
+**적용 후 효과** :
   
-공지 생성/수정/삭제 시 boardId 누락 오류 방지
-사용자 기반 아파트 자동 매핑으로 사용성 향상
+- 공지 생성/수정/삭제 시 boardId 누락 오류 방지
+- 사용자 기반 아파트 자동 매핑으로 사용성 향상
 
 #### 🧪 단위 & 통합 테스트
 
@@ -181,10 +180,27 @@ boardId를 optional/nullable로 변경
 | **테스트 범위**    | 유닛 테스트 + 통합 테스트                                                                                                                        |
 | **주요 시나리오**   | 슈퍼 관리자가 관리자를 승인하면 아파트 자동 연결 → 관리자의 입주민 명부 CRUD 기능 검증 → 입주민 목록 CSV 업로드/다운로드 테스트 → 사용자 기반 입주민 등록 테스트 → 예외 케이스(존재하지 않는 userId, 동/호 누락) 검증 |
 
-테스트 
-<img width="767" height="702" alt="단위 테스트 결과" src="https://github.com/user-attachments/assets/5a86d715-6e36-4a1f-b7ae-639c2cb6b037" />
-<img width="615" height="438" alt="통합 테스트 결과" src="https://github.com/user-attachments/assets/c7bb8722-9cc6-4418-896e-c6cc350366fb" />
-
+#### 폴더 구조(입주민)
+```
+residents/
+├── assets/
+│   └── residents-template.csv
+├── dtos/
+│   ├── create-resident.dto.ts
+│   ├── resident-csv.dto.ts
+│   ├── resident-filter.dto.ts
+│   └── update-resident.dto.ts
+├── test/
+│   ├── resident.integration.test.ts
+│   └── resident.service.test.ts
+├── utils/
+│   ├── resident-csv.util.ts
+│   └── resident.util.ts
+├── resident.constants.ts
+├── resident.controller.ts
+├── resident.router.ts
+└── resident.service.ts
+```
 💬 종합 회고
 * 대용량 데이터 처리 → 쿼리 구조 개선과 일괄 트랜잭션 처리의 중요성 체감
 * 서버-클라이언트 통신 → 인코딩 규격과 헤더 제약의 중요성 학습
